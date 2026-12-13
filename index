@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bộ tài liệu BRD, System Architecture, API Mapping, Product Data Flow, Sequence Diagram và UAT cho dự án AEON Omnichannel E-commerce Integration.">
+  <meta name="author" content="Project Documentation">
+  <title>AEON Omnichannel E-commerce Integration </title>
+  <style>
+    :root {
+      --navy: #8f285d;
+      --blue: #bd397f;
+      --blue-soft: #fbeaf2;
+      --teal: #b83278;
+      --ink: #59384a;
+      --muted: #8a6b7b;
+      --line: #efd4e0;
+      --surface: #fff9f4;
+      --white: #fffefd;
+      --green: #7b8f61;
+      --amber: #a77a3c;
+      --red: #b84a72;
+      --magenta: #c0267a;
+      --pink: #f8dce9;
+      --cream: #fff9f1;
+      --shadow: 0 8px 24px rgba(160,65,112,.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font: 16px/1.65 Arial, Helvetica, sans-serif;
+    }
+    a { color: var(--magenta); }
+    .hero {
+      background: linear-gradient(130deg, #fff2e9, #f9dce9 58%, #f6e6ef);
+      color: #8f285d;
+      border-bottom: 1px solid #efd0df;
+      padding: 56px max(24px, calc((100% - 1180px)/2));
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; opacity: .8; font-weight: 700; }
+    h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.12; margin: 14px 0; }
+    .hero p { max-width: 850px; color: #80566b; font-size: 1.08rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .meta span { border: 1px solid #e8bcd0; padding: 6px 11px; border-radius: 999px; font-size: .85rem; }
+    .layout { max-width: 1180px; margin: 28px auto; padding: 0 22px; display: grid; grid-template-columns: 255px minmax(0,1fr); gap: 26px; align-items: start; }
+    nav {
+      position: sticky; top: 18px; background: white; border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px; box-shadow: var(--shadow);
+      max-height: calc(100vh - 36px); overflow: auto;
+    }
+    nav h2 { font-size: 1rem; margin: 0 0 10px; color: var(--navy); }
+    nav a { display: block; padding: 7px 8px; border-radius: 7px; color: #80566b; text-decoration: none; font-size: .9rem; }
+    nav a:hover { background: var(--blue-soft); color: var(--magenta); }
+    main { min-width: 0; }
+    section, .panel {
+      background: white; border: 1px solid var(--line); border-radius: 14px;
+      padding: clamp(20px, 3vw, 34px); margin-bottom: 22px; box-shadow: var(--shadow);
+    }
+    h2 { color: var(--navy); font-size: 1.65rem; line-height: 1.25; margin: 0 0 18px; }
+    h3 { color: #a52d70; font-size: 1.2rem; margin: 28px 0 10px; }
+    h4 { color: #9a3c70; margin: 20px 0 8px; }
+    p { margin: 9px 0 13px; }
+    .lead { color: var(--muted); font-size: 1.05rem; }
+    .callout { border-left: 4px solid var(--magenta); background: #fff0f6; padding: 14px 17px; border-radius: 7px; margin: 16px 0; }
+    .warning { border-left-color: #c58b45; background: #fff6e8; }
+    .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .tile { background: #fff6f8; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .tile strong { color: var(--navy); display: block; margin-bottom: 5px; }
+    .doc-number { color: var(--magenta); font-weight: 800; font-size: .8rem; letter-spacing: .1em; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: .93rem; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f9e4ed; color: #8f285d; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #fffaf7; }
+    code, pre { font-family: Consolas, Monaco, monospace; }
+    pre {
+      background: #fff0f5; color: #713b58; border: 1px solid #edc8d9;
+      padding: 18px; border-radius: 10px;
+      overflow: auto; font-size: .86rem; line-height: 1.55;
+    }
+    .diagram { background: #fffaf6; border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; margin: 14px 0 20px; }
+    .mermaid { min-width: 0; text-align: center; }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .78rem; font-weight: 700; background: #f9e1ec; color: #a52d70; }
+    .tag.must { background: #edf1e5; color: #667b4d; }
+    .tag.pending { background: #fff0d9; color: #95672c; }
+    .small { color: var(--muted); font-size: .88rem; }
+    .checklist li { margin: 7px 0; }
+    .footer { max-width: 1180px; margin: 0 auto 36px; padding: 0 22px; color: var(--muted); font-size: .88rem; }
+    .toplink { float: right; font-size: .82rem; text-decoration: none; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; max-height: none; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: white; font-size: 11pt; }
+      .hero { padding: 28px; print-color-adjust: exact; }
+      pre { background: #fff0f5 !important; color: #713b58 !important; print-color-adjust: exact; }
+      .diagram { background: #fffaf6 !important; print-color-adjust: exact; }
+      .layout { display: block; max-width: none; margin: 0; padding: 0; }
+      nav { display: none; }
+      section, .panel { box-shadow: none; break-inside: avoid; border: 0; padding: 18px 0; }
+      .diagram { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+      .footer { margin: 0; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.mermaid) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          securityLevel: "strict",
+          themeVariables: {
+            background: "#fffaf4",
+            primaryColor: "#f8dce9",
+            primaryTextColor: "#8f285d",
+            primaryBorderColor: "#c0267a",
+            secondaryColor: "#fff0f5",
+            secondaryTextColor: "#8f285d",
+            secondaryBorderColor: "#d66a9e",
+            tertiaryColor: "#fff7ee",
+            tertiaryTextColor: "#70465b",
+            tertiaryBorderColor: "#e5a9c5",
+            lineColor: "#c0267a",
+            textColor: "#70465b",
+            mainBkg: "#f8dce9",
+            nodeBorder: "#c0267a",
+            clusterBkg: "#fff1f6",
+            clusterBorder: "#e5a9c5",
+            titleColor: "#8f285d",
+            edgeLabelBackground: "#fffaf4",
+            actorBkg: "#f8dce9",
+            actorBorder: "#c0267a",
+            actorTextColor: "#8f285d",
+            actorLineColor: "#c0267a",
+            signalColor: "#a52d70",
+            signalTextColor: "#70465b",
+            labelBoxBkgColor: "#fff0f5",
+            labelBoxBorderColor: "#d66a9e",
+            labelTextColor: "#8f285d",
+            loopTextColor: "#8f285d",
+            noteBkgColor: "#fff0f5",
+            noteBorderColor: "#d66a9e",
+            noteTextColor: "#70465b",
+            activationBkgColor: "#f5c6dc",
+            activationBorderColor: "#c0267a",
+            sequenceNumberColor: "#ffffff"
+          }
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="eyebrow">Project Documentation Package · Baseline Draft · Version 1.0</div>
+  <h1>AEON Omnichannel<br>E-commerce Integration</h1>
+  <p>Bộ tài liệu nghiệp vụ và kỹ thuật cho việc quản lý Product Content tập trung và tích hợp dữ liệu sản phẩm giữa AEONESHOP, Grab, Shopee và TikTok Shop.</p>
+  <div class="meta">
+    <span>BRD</span><span>System Architecture</span><span>API Mapping</span>
+    <span>Product Data Flow</span><span>Sequence Diagram</span><span>UAT</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav aria-label="Mục lục tài liệu">
+    <h2>Mục lục</h2>
+    <a href="#overview">Tổng quan dự án</a>
+    <a href="#brd">01. BRD</a>
+    <a href="#architecture">02. System Architecture</a>
+    <a href="#api">03. API Mapping Specification</a>
+    <a href="#dataflow">04. Product Data Flow</a>
+    <a href="#sequence">05. Sequence Diagrams</a>
+    <a href="#uat">06. Test Scenarios & UAT</a>
+    <a href="#governance">07. Governance & Roadmap</a>
+    <a href="#openpoints">08. Open Points</a>
+    <a href="#appendix">Phụ lục & thuật ngữ</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div class="doc-number">PROJECT OVERVIEW</div>
+      <h2>Tổng quan dự án</h2>
+      <p class="lead">Mục tiêu là xây dựng mô hình quản lý dữ liệu sản phẩm tập trung, sau đó phân phối dữ liệu đến các kênh bán hàng thông qua lớp tích hợp có kiểm soát.</p>
+      <div class="grid">
+        <div class="tile"><strong>Hệ thống nguồn</strong>ERP, PIM, DAM, WMS và OMS theo phạm vi được xác nhận.</div>
+        <div class="tile"><strong>Lớp tích hợp</strong>API Gateway, Integration Orchestrator, Mapping Engine, Message Queue và Integration Database.</div>
+        <div class="tile"><strong>Kênh đích</strong>AEONESHOP, Grab/GrabMart, Shopee và TikTok Shop.</div>
+        <div class="tile"><strong>Phạm vi nghiệp vụ</strong>Product Content, Price, Inventory; Order Integration được mô tả ở mức định hướng và cần xác nhận chi tiết.</div>
+      </div>
+      <div class="callout warning"><strong>Giả định cần xác nhận:</strong> Theo thông tin hiện có, ERP được chọn là hệ thống quản lý sản phẩm hiện tại. Tuy nhiên, chưa xác nhận ERP có phải nguồn dữ liệu chuẩn cho toàn bộ Product Content hay không. Cần xác định rõ ERP, PIM, DAM, Pricing và WMS chịu trách nhiệm cho từng nhóm dữ liệu.</div>
+      <h3>Nguyên tắc thiết kế</h3>
+      <ol>
+        <li>Mỗi miền dữ liệu phải có một Source of Truth được xác định.</li>
+        <li>Dùng Canonical Product Model làm mô hình dữ liệu trung gian.</li>
+        <li>Mỗi kênh có adapter, mapping và trạng thái đồng bộ riêng.</li>
+        <li>Hỗ trợ xử lý bất đồng bộ, retry an toàn và đối soát dữ liệu.</li>
+        <li>Không xem trạng thái tiếp nhận request là bằng chứng sản phẩm đã được publish thành công.</li>
+      </ol>
+    </section>
+
+    <section id="brd">
+      <div class="doc-number">DOCUMENT 01 · BUSINESS / BA</div>
+      <h2>Business Requirements Document (BRD)</h2>
+      <h3>1. Bối cảnh nghiệp vụ</h3>
+      <p>Doanh nghiệp kinh doanh trên nhiều kênh trực tuyến. Việc cập nhật dữ liệu riêng lẻ tại từng nền tảng có thể gây sai lệch thông tin, tăng thao tác thủ công, khó kiểm soát chất lượng dữ liệu và khó truy vết lỗi tích hợp.</p>
+      <h3>2. Mục tiêu kinh doanh</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Mục tiêu</th><th>Kết quả kỳ vọng</th></tr></thead>
+        <tbody>
+          <tr><td>BO-01</td><td>Quản lý sản phẩm tập trung</td><td>Quản lý dữ liệu sản phẩm theo nguồn chuẩn.</td></tr>
+          <tr><td>BO-02</td><td>Tự động đồng bộ</td><td>Giảm thao tác cập nhật thủ công trên từng kênh.</td></tr>
+          <tr><td>BO-03</td><td>Đảm bảo tính nhất quán</td><td>Kiểm soát nội dung, giá và tồn kho theo quy tắc.</td></tr>
+          <tr><td>BO-04</td><td>Giám sát tích hợp</td><td>Theo dõi trạng thái theo SKU và từng kênh.</td></tr>
+          <tr><td>BO-05</td><td>Quản lý lỗi</td><td>Có log, phân loại lỗi và cơ chế retry.</td></tr>
+          <tr><td>BO-06</td><td>Khả năng mở rộng</td><td>Có thể bổ sung kênh bán hàng mới.</td></tr>
+        </tbody>
+      </table>
+      <h3>3. Phạm vi dự án</h3>
+      <div class="grid">
+        <div class="tile"><strong>Trong phạm vi</strong><ul><li>Tạo mới và cập nhật sản phẩm.</li><li>Publish và unpublish sản phẩm.</li><li>Category và attribute mapping.</li><li>Đồng bộ hình ảnh, giá và tồn kho.</li><li>Giám sát, retry và đối soát.</li></ul></div>
+        <div class="tile"><strong>Ngoài phạm vi giai đoạn đầu</strong><ul><li>Payment Integration.</li><li>Customer Loyalty.</li><li>Marketing Automation.</li><li>Quản lý giao nhận chi tiết.</li><li>Order Management toàn diện, trừ khi được phê duyệt bổ sung.</li></ul></div>
+      </div>
+      <h3>4. Business Requirements</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Yêu cầu nghiệp vụ</th><th>Mức độ</th></tr></thead>
+        <tbody>
+          <tr><td>BR-001</td><td>Quản lý Product Master tập trung.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-002</td><td>Tạo sản phẩm trên các kênh được cấu hình.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-003</td><td>Cập nhật Product Content.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-004</td><td>Mapping danh mục theo từng kênh.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-005</td><td>Mapping thuộc tính sản phẩm.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-006</td><td>Đồng bộ hình ảnh và nội dung media.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-007</td><td>Đồng bộ giá bán và giá khuyến mãi theo chính sách.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-008</td><td>Đồng bộ tồn kho theo địa điểm/kênh.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-009</td><td>Theo dõi trạng thái đồng bộ riêng cho từng kênh.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-010</td><td>Retry và quản lý lỗi API.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-011</td><td>Lưu lịch sử thay đổi và lịch sử đồng bộ.</td><td><span class="tag must">Must</span></td></tr>
+          <tr><td>BR-012</td><td>Đối soát dữ liệu định kỳ.</td><td>Should</td></tr>
+          <tr><td>BR-013</td><td>Dashboard giám sát và báo cáo.</td><td>Should</td></tr>
+        </tbody>
+      </table>
+      <h3>5. Quy trình nghiệp vụ tổng quát</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart TD
+  A["Product Team"] --> B["Create / Update Product"]
+  B --> C["Product Master"]
+  C --> D["Validate Data"]
+  D --> E{"Valid?"}
+  E -->|No| F["Return Validation Error"]
+  F --> B
+  E -->|Yes| G["Business Approval"]
+  G --> H["Publish Product"]
+  H --> I["Integration Middleware"]
+  I --> J["Channel Mapping"]
+  J --> K["AEONESHOP"]
+  J --> L["Grab"]
+  J --> M["Shopee"]
+  J --> N["TikTok Shop"]
+  K --> O["Sync Monitoring"]
+  L --> O
+  M --> O
+  N --> O
+      </pre></div>
+      <h3>6. Business Rules</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Quy tắc</th></tr></thead>
+        <tbody>
+          <tr><td>RULE-001</td><td>SKU phải duy nhất trong phạm vi hệ thống quản lý.</td></tr>
+          <tr><td>RULE-002</td><td>Sản phẩm phải được phê duyệt trước khi publish.</td></tr>
+          <tr><td>RULE-003</td><td>Phải đáp ứng trường bắt buộc theo từng kênh và loại sản phẩm.</td></tr>
+          <tr><td>RULE-004</td><td>Mỗi kênh có category mapping riêng.</td></tr>
+          <tr><td>RULE-005</td><td>Mỗi channel listing có trạng thái đồng bộ riêng.</td></tr>
+          <tr><td>RULE-006</td><td>Chỉ dữ liệu được phép publish mới được phân phối.</td></tr>
+          <tr><td>RULE-007</td><td>Lỗi tại một kênh không làm rollback kết quả thành công tại kênh khác.</td></tr>
+          <tr><td>RULE-008</td><td>Mọi thay đổi quan trọng phải có audit log.</td></tr>
+          <tr><td>RULE-009</td><td>Retry phải tránh tạo sản phẩm trùng lặp.</td></tr>
+          <tr><td>RULE-010</td><td>Giá và tồn kho phải tuân theo hệ thống nguồn đã được phân quyền.</td></tr>
+        </tbody>
+      </table>
+      <h3>7. Tiêu chí nghiệm thu nghiệp vụ</h3>
+      <ul class="checklist">
+        <li>Người dùng tạo và cập nhật được sản phẩm tại hệ thống nguồn.</li>
+        <li>Sản phẩm hợp lệ được phân phối đến các kênh đã bật.</li>
+        <li>Dữ liệu được chuyển đổi đúng theo mapping đã duyệt.</li>
+        <li>Có thể xem trạng thái đồng bộ theo từng kênh.</li>
+        <li>Có thể xem lỗi, xử lý và retry bản ghi đủ điều kiện.</li>
+        <li>Có thể tra cứu lịch sử thay đổi và lịch sử đồng bộ.</li>
+      </ul>
+    </section>
+
+    <section id="architecture">
+      <div class="doc-number">DOCUMENT 02 · SOLUTION ARCHITECT / TECHNICAL LEAD</div>
+      <h2>System Architecture & Design</h2>
+      <h3>1. Kiến trúc logic</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart TB
+  subgraph SRC["BUSINESS SYSTEMS"]
+    ERP["ERP"]
+    PIM["PIM"]
+    DAM["DAM"]
+    WMS["WMS"]
+    OMS["OMS"]
+  end
+  subgraph INT["INTEGRATION PLATFORM"]
+    GW["API Gateway"]
+    AUTH["Authentication & Authorization"]
+    ORCH["Integration Orchestrator"]
+    MAP["Canonical Data Mapper"]
+    QUEUE["Event Bus / Message Queue"]
+    DB["Integration Database"]
+    MON["Monitoring & Logging"]
+  end
+  subgraph AD["CHANNEL ADAPTERS"]
+    A1["AEON Adapter"]
+    A2["Grab Adapter"]
+    A3["Shopee Adapter"]
+    A4["TikTok Adapter"]
+  end
+  subgraph EXT["EXTERNAL SALES CHANNELS"]
+    E1["AEONESHOP"]
+    E2["Grab / GrabMart"]
+    E3["Shopee"]
+    E4["TikTok Shop"]
+  end
+  ERP --> ORCH
+  PIM --> ORCH
+  DAM --> ORCH
+  WMS --> ORCH
+  OMS --> GW
+  ORCH --> GW
+  GW --> AUTH --> MAP --> QUEUE
+  QUEUE --> A1 --> E1
+  QUEUE --> A2 --> E2
+  QUEUE --> A3 --> E3
+  QUEUE --> A4 --> E4
+  QUEUE --> DB
+  GW --> MON
+  DB --> MON
+      </pre></div>
+      <h3>2. Mô tả thành phần</h3>
+      <table>
+        <thead><tr><th>Thành phần</th><th>Trách nhiệm</th><th>Đầu vào</th><th>Đầu ra</th></tr></thead>
+        <tbody>
+          <tr><td>API Gateway</td><td>Tiếp nhận request, định tuyến và áp dụng chính sách API.</td><td>HTTP request</td><td>API response / route</td></tr>
+          <tr><td>Authentication</td><td>Xác thực và phân quyền.</td><td>Credential/token</td><td>Access decision</td></tr>
+          <tr><td>Orchestrator</td><td>Điều phối luồng nghiệp vụ và job.</td><td>Product event</td><td>Processing job</td></tr>
+          <tr><td>Mapping Engine</td><td>Chuyển Canonical Model thành payload theo kênh.</td><td>Canonical data</td><td>Channel payload</td></tr>
+          <tr><td>Message Queue</td><td>Đệm và phân phối tác vụ bất đồng bộ.</td><td>Message</td><td>Delivery job</td></tr>
+          <tr><td>Channel Adapter</td><td>Đóng gói request và xử lý response theo API đối tác.</td><td>Channel payload</td><td>External API result</td></tr>
+          <tr><td>Integration Database</td><td>Lưu mapping, job, trạng thái và lịch sử.</td><td>Processing result</td><td>Sync records</td></tr>
+          <tr><td>Monitoring</td><td>Thu thập log, metric và cảnh báo.</td><td>Logs/metrics</td><td>Dashboard/alerts</td></tr>
+        </tbody>
+      </table>
+      <h3>3. Mô hình dữ liệu khái niệm</h3>
+      <div class="diagram"><pre class="mermaid">
+erDiagram
+  PRODUCT ||--o{ VARIANT : contains
+  PRODUCT ||--o{ CHANNEL_LISTING : published_to
+  PRODUCT ||--o{ PRODUCT_MEDIA : has
+  PRODUCT ||--o{ PRODUCT_ATTRIBUTE : has
+  VARIANT ||--o{ CHANNEL_OFFER : offered_as
+  VARIANT ||--o{ INVENTORY : stocked_as
+  CHANNEL_LISTING ||--o{ SYNC_LOG : generates
+  PRODUCT {
+    string product_id PK
+    string product_name
+    string category_id
+    string status
+  }
+  VARIANT {
+    string variant_id PK
+    string product_id FK
+    string sku
+    string barcode
+  }
+  PRODUCT_MEDIA {
+    string media_id PK
+    string product_id FK
+    string media_url
+    string media_type
+  }
+  PRODUCT_ATTRIBUTE {
+    string attribute_id PK
+    string product_id FK
+    string attribute_code
+    string attribute_value
+  }
+  CHANNEL_LISTING {
+    string listing_id PK
+    string product_id FK
+    string channel
+    string external_product_id
+    string status
+  }
+  CHANNEL_OFFER {
+    string offer_id PK
+    string variant_id FK
+    string channel
+    decimal price
+    string currency
+  }
+  INVENTORY {
+    string inventory_id PK
+    string variant_id FK
+    string location_id
+    int available_quantity
+  }
+  SYNC_LOG {
+    string log_id PK
+    string listing_id FK
+    string sync_status
+    string error_code
+  }
+      </pre></div>
+      <div class="callout"><strong>Nguyên tắc mô hình:</strong> Product là sản phẩm cha; Variant là đơn vị SKU có thể bán; Offer là thông tin thương mại theo kênh; Inventory là tồn kho theo địa điểm; Channel Listing liên kết sản phẩm nội bộ với sản phẩm bên ngoài.</div>
+      <h3>4. Yêu cầu phi chức năng (NFR)</h3>
+      <p class="small">Các giá trị dưới đây là mục tiêu đề xuất ban đầu, chưa phải cam kết SLA. Cần xác nhận bằng tải dự kiến, khả năng API đối tác và yêu cầu vận hành.</p>
+      <table>
+        <thead><tr><th>ID</th><th>Yêu cầu</th><th>Mục tiêu đề xuất</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>Availability</td><td>99,9% cho dịch vụ nội bộ, tùy hạ tầng.</td></tr>
+          <tr><td>NFR-02</td><td>Internal API latency</td><td>P95 dưới 500 ms, không tính thời gian xử lý của nền tảng ngoài.</td></tr>
+          <tr><td>NFR-03</td><td>Product sync latency</td><td>P95 dưới 5 phút khi đối tác và hạ tầng đáp ứng.</td></tr>
+          <tr><td>NFR-04</td><td>Data integrity</td><td>Không mất event đã được xác nhận lưu bền vững.</td></tr>
+          <tr><td>NFR-05</td><td>Security</td><td>HTTPS, cơ chế OAuth/token theo yêu cầu của đối tác.</td></tr>
+          <tr><td>NFR-06</td><td>Scalability</td><td>Cho phép mở rộng channel adapter và năng lực xử lý.</td></tr>
+          <tr><td>NFR-07</td><td>Auditability</td><td>Lưu lịch sử thay đổi và trạng thái xử lý.</td></tr>
+          <tr><td>NFR-08</td><td>Recovery</td><td>Retry có kiểm soát, dead-letter queue và khả năng replay.</td></tr>
+        </tbody>
+      </table>
+      <h3>5. Bảo mật</h3>
+      <ul>
+        <li>Mỗi kênh/tài khoản có credential riêng, lưu trong Secret Manager hoặc Vault.</li>
+        <li>Không ghi access token, refresh token hoặc secret vào log.</li>
+        <li>Phân quyền theo vai trò và nguyên tắc quyền tối thiểu.</li>
+        <li>Kiểm tra chữ ký webhook khi nền tảng hỗ trợ.</li>
+        <li>Có quy trình xoay vòng credential và thu hồi quyền.</li>
+        <li>Tách biệt môi trường DEV, SIT, UAT và Production.</li>
+      </ul>
+      <h3>6. Phân loại lỗi</h3>
+      <table>
+        <thead><tr><th>Nhóm lỗi</th><th>Ví dụ</th><th>Hướng xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>Authentication</td><td>401</td><td>Làm mới token hoặc xác thực lại theo cơ chế hỗ trợ.</td></tr>
+          <tr><td>Authorization</td><td>403</td><td>Kiểm tra quyền và cấu hình ứng dụng.</td></tr>
+          <tr><td>Validation</td><td>400</td><td>Trả lỗi trường dữ liệu để người phụ trách chỉnh sửa.</td></tr>
+          <tr><td>Not Found</td><td>404</td><td>Kiểm tra external ID, listing mapping và endpoint.</td></tr>
+          <tr><td>Rate Limit</td><td>429</td><td>Backoff theo Retry-After hoặc chính sách đối tác.</td></tr>
+          <tr><td>Server Error</td><td>5xx</td><td>Retry có giới hạn và theo dõi.</td></tr>
+          <tr><td>Network Timeout</td><td>Timeout</td><td>Kiểm tra kết quả trước khi retry thao tác tạo mới.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <div class="doc-number">DOCUMENT 03 · BA / API DEVELOPER</div>
+      <h2>API Mapping Specification</h2>
+      <h3>1. Ma trận tích hợp API</h3>
+      <table>
+        <thead><tr><th>Nghiệp vụ</th><th>Nguồn</th><th>Đích</th></tr></thead>
+        <tbody>
+          <tr><td>Create Product</td><td>PIM / Product Master</td><td>Các kênh được bật</td></tr>
+          <tr><td>Update Product</td><td>PIM</td><td>Các kênh được bật</td></tr>
+          <tr><td>Update Media</td><td>DAM / PIM</td><td>Các kênh được bật</td></tr>
+          <tr><td>Update Price</td><td>Pricing / ERP</td><td>Các kênh được bật</td></tr>
+          <tr><td>Update Inventory</td><td>WMS / Inventory Service</td><td>Các kênh được bật</td></tr>
+          <tr><td>Publish / Unpublish</td><td>PIM / Workflow</td><td>Các kênh được bật</td></tr>
+          <tr><td>Sync Result</td><td>Channel API</td><td>Integration Database</td></tr>
+          <tr><td>Order Event</td><td>Channel</td><td>OMS (phạm vi mở rộng)</td></tr>
+        </tbody>
+      </table>
+      <h3>2. Canonical Product Fields</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Kiểu dữ liệu</th><th>Bắt buộc</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td>product_id</td><td>String</td><td>Có</td><td>Định danh sản phẩm nội bộ.</td></tr>
+          <tr><td>sku</td><td>String</td><td>Có</td><td>Mã SKU nội bộ; duy nhất theo quy tắc quản lý.</td></tr>
+          <tr><td>barcode</td><td>String</td><td>Theo điều kiện</td><td>Mã vạch.</td></tr>
+          <tr><td>product_name</td><td>String</td><td>Có</td><td>Tên sản phẩm chuẩn.</td></tr>
+          <tr><td>brand</td><td>String</td><td>Theo điều kiện</td><td>Thương hiệu.</td></tr>
+          <tr><td>category_id</td><td>String</td><td>Có</td><td>Mã danh mục nội bộ.</td></tr>
+          <tr><td>description</td><td>String</td><td>Theo kênh</td><td>Mô tả sản phẩm.</td></tr>
+          <tr><td>short_description</td><td>String</td><td>Theo kênh</td><td>Mô tả ngắn.</td></tr>
+          <tr><td>main_image</td><td>URL</td><td>Theo kênh</td><td>Ảnh đại diện.</td></tr>
+          <tr><td>gallery</td><td>Array&lt;URL&gt;</td><td>Không</td><td>Bộ ảnh sản phẩm.</td></tr>
+          <tr><td>weight</td><td>Number + unit</td><td>Theo kênh</td><td>Khối lượng và đơn vị.</td></tr>
+          <tr><td>dimensions</td><td>Object</td><td>Theo kênh</td><td>Kích thước sản phẩm.</td></tr>
+          <tr><td>price</td><td>Decimal</td><td>Có</td><td>Giá bán theo chính sách.</td></tr>
+          <tr><td>currency</td><td>String</td><td>Có</td><td>Mã tiền tệ, ví dụ VND.</td></tr>
+          <tr><td>status</td><td>Enum</td><td>Có</td><td>Trạng thái sản phẩm nội bộ.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warning">Trường bắt buộc cần được cấu hình theo channel, category và loại sản phẩm. Không áp dụng một danh sách mandatory chung cho mọi nền tảng.</div>
+      <h3>3. Channel Mapping Matrix – mapping logic dự kiến</h3>
+      <p class="small">Tên trường bên dưới là nhãn mapping tham khảo. Developer phải đối chiếu API schema, version, endpoint và quyền truy cập thực tế trước khi sử dụng.</p>
+      <table>
+        <thead><tr><th>Canonical field</th><th>AEONESHOP</th><th>Grab</th><th>Shopee</th><th>TikTok Shop</th></tr></thead>
+        <tbody>
+          <tr><td>product_name</td><td>name</td><td>name</td><td>item_name</td><td>title</td></tr>
+          <tr><td>sku</td><td>sku</td><td>merchant_sku*</td><td>seller_sku*</td><td>seller_sku*</td></tr>
+          <tr><td>description</td><td>description</td><td>description*</td><td>description</td><td>description</td></tr>
+          <tr><td>main_image</td><td>image*</td><td>image_url*</td><td>image*</td><td>main_images*</td></tr>
+          <tr><td>category_id</td><td>category_id*</td><td>category_id*</td><td>category_id*</td><td>category_id*</td></tr>
+          <tr><td>price</td><td>price*</td><td>price*</td><td>price*</td><td>price*</td></tr>
+          <tr><td>stock</td><td>quantity*</td><td>available_stock*</td><td>stock*</td><td>stock*</td></tr>
+          <tr><td>barcode</td><td>barcode*</td><td>Cần xác minh</td><td>Cần xác minh</td><td>Cần xác minh</td></tr>
+          <tr><td>weight</td><td>weight*</td><td>Cần xác minh</td><td>weight*</td><td>weight*</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Dấu * biểu thị tên trường hoặc khả năng hỗ trợ cần xác minh với tài liệu API chính thức và cấu hình tài khoản đối tác.</p>
+      <h3>4. Internal API Contract – ví dụ thiết kế tham khảo</h3>
+      <h4>API 01 – Create Product</h4>
+      <p><span class="tag">POST</span> <code>/integration/v1/products</code></p>
+      <pre>{
+  "product_id": "PRD000001",
+  "sku": "AEON-MILK-001",
+  "product_name": "Fresh Milk 1L",
+  "category_id": "CAT001",
+  "description": "Fresh milk 1000 ml",
+  "price": 35000,
+  "currency": "VND",
+  "status": "APPROVED",
+  "channels": [
+    "AEONESHOP",
+    "GRAB",
+    "SHOPEE",
+    "TIKTOK"
+  ]
+}</pre>
+      <h4>Response – tiếp nhận xử lý</h4>
+      <pre>{
+  "request_id": "REQ000001",
+  "product_id": "PRD000001",
+  "status": "ACCEPTED",
+  "message": "Product accepted for processing"
+}</pre>
+      <p><strong>Ý nghĩa:</strong> ACCEPTED chỉ xác nhận hệ thống tích hợp đã tiếp nhận request. Trạng thái publish thành công phải được xác định từ kết quả xử lý của từng channel.</p>
+      <h4>API 02 – Update Product</h4>
+      <p><span class="tag">PUT</span> <code>/integration/v1/products/{sku}</code></p>
+      <pre>{
+  "product_name": "Fresh Milk 1L Updated",
+  "description": "Updated product description",
+  "updated_by": "product_manager",
+  "version": 2
+}</pre>
+      <h4>API 03 – Update Inventory</h4>
+      <p><span class="tag">PUT</span> <code>/integration/v1/inventory/{sku}</code></p>
+      <pre>{
+  "sku": "AEON-MILK-001",
+  "location_id": "STORE001",
+  "available_quantity": 100,
+  "updated_at": "2026-12-13T10:00:00Z"
+}</pre>
+      <h4>API 04 – Get Sync Status</h4>
+      <p><span class="tag">GET</span> <code>/integration/v1/sync-status/AEON-MILK-001</code></p>
+      <pre>{
+  "sku": "AEON-MILK-001",
+  "channels": {
+    "aeoneshop": "SUCCESS",
+    "grab": "FAILED",
+    "shopee": "SUCCESS",
+    "tiktok": "SUCCESS"
+  }
+}</pre>
+      <h3>5. Chuẩn lỗi nội bộ</h3>
+      <pre>{
+  "request_id": "REQ000001",
+  "error_code": "INVALID_CATEGORY",
+  "message": "Category mapping not found",
+  "channel": "SHOPEE",
+  "retryable": false,
+  "details": {
+    "internal_category_id": "CAT001"
+  }
+}</pre>
+      <h3>6. Mapping Rules</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Quy tắc</th></tr></thead>
+        <tbody>
+          <tr><td>MAP-01</td><td>Internal SKU sang Seller SKU theo quy tắc của từng kênh.</td></tr>
+          <tr><td>MAP-02</td><td>Internal Category sang Channel Category.</td></tr>
+          <tr><td>MAP-03</td><td>Internal Attribute sang Channel Attribute.</td></tr>
+          <tr><td>MAP-04</td><td>Chuẩn hóa ảnh theo định dạng, kích thước và quy tắc của kênh.</td></tr>
+          <tr><td>MAP-05</td><td>Chuyển đổi giá, tiền tệ và quy tắc làm tròn nếu có.</td></tr>
+          <tr><td>MAP-06</td><td>Chuyển đổi tồn kho theo location và channel allocation.</td></tr>
+          <tr><td>MAP-07</td><td>Ánh xạ trạng thái nội bộ sang trạng thái listing tương ứng.</td></tr>
+        </tbody>
+      </table>
+      <h3>7. Channel Product Mapping Table</h3>
+      <table>
+        <thead><tr><th>Internal SKU</th><th>Channel</th><th>External Product ID</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>AEON-MILK-001</td><td>AEONESHOP</td><td>AEON123 (ví dụ)</td><td>Active</td></tr>
+          <tr><td>AEON-MILK-001</td><td>Grab</td><td>GRAB123 (ví dụ)</td><td>Active</td></tr>
+          <tr><td>AEON-MILK-001</td><td>Shopee</td><td>SHOP123 (ví dụ)</td><td>Active</td></tr>
+          <tr><td>AEON-MILK-001</td><td>TikTok Shop</td><td>TT123 (ví dụ)</td><td>Active</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Khóa định danh nên bao gồm Internal SKU/Variant ID + Channel + Account/Shop ID để tránh trùng lặp khi có nhiều cửa hàng hoặc nhiều tài khoản.</p>
+    </section>
+
+    <section id="dataflow">
+      <div class="doc-number">DOCUMENT 04 · BA / DATA ARCHITECT</div>
+      <h2>Product Data Flow Specification</h2>
+      <h3>1. Luồng dữ liệu đầu cuối</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart TB
+  A["ERP / Product Source"] --> B["PIM / Product Master"]
+  C["DAM - Media"] --> B
+  B --> D["Content Enrichment"]
+  D --> E["Validation"]
+  E --> F["Approval"]
+  F --> G["Published Product"]
+  G --> H["Event Publisher"]
+  H --> I["Integration Middleware"]
+  I --> J["Canonical Data"]
+  J --> K["Channel Mapping"]
+  K --> L["Channel Adapter"]
+  L --> M["AEONESHOP"]
+  L --> N["Grab"]
+  L --> O["Shopee"]
+  L --> P["TikTok Shop"]
+  M --> Q["Sync Results"]
+  N --> Q
+  O --> Q
+  P --> Q
+  Q --> R["Integration Database"]
+  R --> S["Monitoring Dashboard"]
+      </pre></div>
+      <h3>2. Định nghĩa các luồng dữ liệu</h3>
+      <table>
+        <thead><tr><th>Flow ID</th><th>Luồng dữ liệu</th><th>Hướng</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>DF-01</td><td>Tạo sản phẩm</td><td>PIM → Channels</td><td>Sản phẩm được duyệt</td></tr>
+          <tr><td>DF-02</td><td>Cập nhật nội dung</td><td>PIM → Channels</td><td>Nội dung được publish lại</td></tr>
+          <tr><td>DF-03</td><td>Cập nhật media</td><td>DAM → Channels</td><td>Media thay đổi</td></tr>
+          <tr><td>DF-04</td><td>Cập nhật giá</td><td>Pricing/ERP → Channels</td><td>Giá thay đổi hoặc đến thời điểm hiệu lực</td></tr>
+          <tr><td>DF-05</td><td>Cập nhật tồn kho</td><td>WMS/Inventory → Channels</td><td>Tồn kho thay đổi</td></tr>
+          <tr><td>DF-06</td><td>Ngừng publish</td><td>PIM → Channels</td><td>Sản phẩm chuyển trạng thái</td></tr>
+          <tr><td>DF-07</td><td>Phản hồi đồng bộ</td><td>Channels → Integration</td><td>API response / webhook</td></tr>
+          <tr><td>DF-08</td><td>Đối soát</td><td>Integration ↔ Channels</td><td>Lịch chạy định kỳ</td></tr>
+        </tbody>
+      </table>
+      <h3>3. Vòng đời sản phẩm</h3>
+      <div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Enrichment
+  Enrichment --> Validation
+  Validation --> Rejected
+  Rejected --> Draft
+  Validation --> PendingApproval
+  PendingApproval --> Approved
+  PendingApproval --> Rejected
+  Approved --> Published
+  Published --> PartiallySynced
+  Published --> Synced
+  PartiallySynced --> Synced
+  Synced --> Updated
+  Updated --> Published
+  Synced --> Inactive
+  Inactive --> Archived
+      </pre></div>
+      <div class="callout">Product lifecycle và Channel Listing lifecycle là hai máy trạng thái riêng. Một sản phẩm có thể đã được phê duyệt trong hệ thống nguồn nhưng listing ở một kênh vẫn đang chờ xử lý hoặc gặp lỗi.</div>
+      <h3>4. Quyền sở hữu dữ liệu (Data Ownership)</h3>
+      <table>
+        <thead><tr><th>Miền dữ liệu</th><th>Hệ thống nguồn đề xuất</th><th>Hướng đồng bộ</th></tr></thead>
+        <tbody>
+          <tr><td>Product Identity</td><td>ERP / PIM</td><td>Outbound</td></tr>
+          <tr><td>Product Content</td><td>PIM</td><td>Outbound</td></tr>
+          <tr><td>Media</td><td>DAM</td><td>Outbound</td></tr>
+          <tr><td>Category</td><td>PIM / Category Service</td><td>Outbound qua mapping</td></tr>
+          <tr><td>Price</td><td>Pricing / ERP</td><td>Outbound</td></tr>
+          <tr><td>Inventory</td><td>WMS / Inventory Service</td><td>Outbound</td></tr>
+          <tr><td>Channel Product ID</td><td>Integration Database</td><td>Quản lý nội bộ</td></tr>
+          <tr><td>Sync Status</td><td>Integration Database</td><td>Quản lý nội bộ</td></tr>
+          <tr><td>Order</td><td>OMS</td><td>Inbound từ kênh (nếu nằm trong phạm vi)</td></tr>
+        </tbody>
+      </table>
+      <h3>5. Chiến lược đồng bộ</h3>
+      <table>
+        <thead><tr><th>Loại dữ liệu</th><th>Chiến lược</th><th>Kích hoạt đề xuất</th></tr></thead>
+        <tbody>
+          <tr><td>Product Creation</td><td>Event-driven</td><td>Sau khi được duyệt</td></tr>
+          <tr><td>Product Content</td><td>Event-driven</td><td>Khi nội dung được publish</td></tr>
+          <tr><td>Image</td><td>Event-driven</td><td>Khi media thay đổi</td></tr>
+          <tr><td>Price</td><td>Event-driven hoặc batch</td><td>Khi giá thay đổi/đến thời điểm hiệu lực</td></tr>
+          <tr><td>Inventory</td><td>Near real-time hoặc event-driven</td><td>Khi tồn kho thay đổi</td></tr>
+          <tr><td>Full Catalog</td><td>Batch</td><td>Theo lịch</td></tr>
+          <tr><td>Reconciliation</td><td>Batch</td><td>Hằng ngày hoặc theo cấu hình</td></tr>
+        </tbody>
+      </table>
+      <h3>6. Công thức tồn kho khả dụng – ví dụ</h3>
+      <pre>Sellable Stock = On-hand Quantity
+               - Reserved Quantity
+               - Safety Stock</pre>
+      <p class="small">Công thức cần điều chỉnh theo chính sách phân bổ tồn kho, đơn hàng đang xử lý, kho/cửa hàng và quy định từng kênh.</p>
+    </section>
+
+    <section id="sequence">
+      <div class="doc-number">DOCUMENT 05 · SOLUTION ARCHITECT / DEVELOPER</div>
+      <h2>Sequence Diagrams</h2>
+      <h3>1. Tạo sản phẩm mới</h3>
+      <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor PM as Product Manager
+  participant PIM
+  participant INT as Middleware
+  participant MAP as Mapping Engine
+  participant DB as Integration DB
+  participant API as Channel APIs
+  PM->>PIM: Create Product
+  PIM->>PIM: Validate and Approve
+  PIM->>INT: ProductCreated Event
+  INT->>DB: Create Sync Jobs
+  INT->>MAP: Transform Product Data
+  MAP-->>INT: Channel Payloads
+  loop Each enabled channel
+    INT->>API: Create Product Request
+    API-->>INT: API Response
+    INT->>DB: Save External ID and Status
+  end
+  INT-->>PIM: Processing Summary
+      </pre></div>
+      <p><strong>Kết quả mong đợi:</strong> sản phẩm được lưu trong hệ thống nguồn; middleware tiếp nhận event; payload được mapping; External Product ID và trạng thái được lưu riêng theo từng kênh.</p>
+      <h3>2. Cập nhật nội dung sản phẩm</h3>
+      <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor PM as Product Manager
+  participant PIM
+  participant INT as Middleware
+  participant DB as Integration DB
+  participant SHOP as Shopee API
+  participant TIKTOK as TikTok Shop API
+  PM->>PIM: Update Product Description
+  PIM->>PIM: Validate and Approve
+  PIM->>INT: ProductUpdated Event
+  INT->>DB: Get Existing Channel Listings
+  DB-->>INT: Listing IDs
+  INT->>INT: Map Changed Fields
+  par Shopee
+    INT->>SHOP: Update Product
+    SHOP-->>INT: Response
+  and TikTok Shop
+    INT->>TIKTOK: Update Product
+    TIKTOK-->>INT: Response
+  end
+  INT->>DB: Save Channel Results
+  INT-->>PIM: Sync Summary
+      </pre></div>
+      <h3>3. API lỗi và retry</h3>
+      <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant INT as Middleware
+  participant API as Channel API
+  participant Q as Retry Queue
+  participant DB as Integration DB
+  participant OPS as Operations
+  INT->>API: Update Product
+  API-->>INT: 429 Rate Limit
+  INT->>DB: Log Failure
+  INT->>Q: Schedule Retry
+  Q->>Q: Wait Backoff Interval
+  Q->>INT: Retry Job
+  INT->>API: Retry Request
+  API-->>INT: 200 Success
+  INT->>DB: Update Status SUCCESS
+  DB-->>OPS: Dashboard Updated
+      </pre></div>
+      <p class="small">Retry chỉ áp dụng cho lỗi có thể thử lại. Với timeout không rõ kết quả, cần kiểm tra trạng thái listing hoặc sử dụng cơ chế idempotency/deduplication trước khi gửi lại thao tác tạo mới.</p>
+      <h3>4. Đồng bộ tồn kho</h3>
+      <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant WMS
+  participant INV as Inventory Service
+  participant OMS
+  participant INT as Middleware
+  participant CH as Sales Channels
+  WMS->>INV: Stock Updated
+  INV->>OMS: Available Inventory
+  OMS->>OMS: Calculate Sellable Stock
+  OMS->>INT: Inventory Update Event
+  INT->>INT: Map by Store and Channel
+  INT->>CH: Update Inventory
+  CH-->>INT: API Response
+  INT->>INT: Save Sync Status
+      </pre></div>
+    </section>
+
+    <section id="uat">
+      <div class="doc-number">DOCUMENT 06 · QA / BA / BUSINESS</div>
+      <h2>Test Scenarios & User Acceptance Testing (UAT)</h2>
+      <h3>1. Phạm vi kiểm thử</h3>
+      <table>
+        <thead><tr><th>Cấp độ</th><th>Mục tiêu</th><th>Phụ trách</th></tr></thead>
+        <tbody>
+          <tr><td>Unit Testing</td><td>Kiểm tra logic từng module.</td><td>Developer</td></tr>
+          <tr><td>SIT</td><td>Kiểm tra tích hợp giữa các hệ thống.</td><td>Developer / QA</td></tr>
+          <tr><td>API Testing</td><td>Kiểm tra request, response, authentication và lỗi.</td><td>QA</td></tr>
+          <tr><td>UAT</td><td>Kiểm tra đáp ứng quy trình nghiệp vụ.</td><td>Business / BA</td></tr>
+          <tr><td>Regression</td><td>Đảm bảo chức năng hiện có không bị ảnh hưởng.</td><td>QA</td></tr>
+          <tr><td>Performance</td><td>Kiểm tra tải, thông lượng và độ trễ.</td><td>QA / IT</td></tr>
+          <tr><td>Security</td><td>Kiểm tra xác thực, phân quyền và bảo vệ dữ liệu.</td><td>IT / Security</td></tr>
+        </tbody>
+      </table>
+      <h3>2. Danh sách UAT Test Scenarios</h3>
+      <h4>A. Product Creation</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-001</td><td>Tạo sản phẩm hợp lệ.</td><td>Sản phẩm được tạo và tiếp nhận xử lý.</td><td>High</td></tr>
+          <tr><td>UAT-002</td><td>Tạo sản phẩm thiếu SKU.</td><td>Validation Error; không publish.</td><td>High</td></tr>
+          <tr><td>UAT-003</td><td>Tạo sản phẩm trùng SKU.</td><td>Báo lỗi trùng hoặc áp dụng quy tắc định danh đã duyệt.</td><td>High</td></tr>
+          <tr><td>UAT-004</td><td>Thiếu Product Name.</td><td>Validation Error.</td><td>High</td></tr>
+          <tr><td>UAT-005</td><td>Category chưa mapping.</td><td>Kênh liên quan không publish; ghi nhận lỗi mapping.</td><td>High</td></tr>
+          <tr><td>UAT-006</td><td>Sản phẩm chưa được duyệt.</td><td>Không publish.</td><td>High</td></tr>
+        </tbody>
+      </table>
+      <h4>B. Product Content Synchronization</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-007</td><td>Cập nhật Product Name.</td><td>Tên được cập nhật theo mapping.</td><td>High</td></tr>
+          <tr><td>UAT-008</td><td>Cập nhật Description.</td><td>Mô tả được cập nhật theo mapping.</td><td>High</td></tr>
+          <tr><td>UAT-009</td><td>Cập nhật Main Image.</td><td>Ảnh được cập nhật đúng quy tắc kênh.</td><td>High</td></tr>
+          <tr><td>UAT-010</td><td>Cập nhật Product Attributes.</td><td>Thuộc tính được mapping đúng.</td><td>High</td></tr>
+          <tr><td>UAT-011</td><td>Gửi lại dữ liệu không thay đổi.</td><td>Không phát sinh cập nhật không cần thiết nếu hỗ trợ change detection.</td><td>Medium</td></tr>
+          <tr><td>UAT-012</td><td>Cập nhật trên bốn kênh.</td><td>Có kết quả độc lập cho từng kênh.</td><td>High</td></tr>
+        </tbody>
+      </table>
+      <h4>C. API Integration</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-013</td><td>API trả về thành công.</td><td>Ghi nhận SUCCESS và external ID nếu có.</td><td>High</td></tr>
+          <tr><td>UAT-014</td><td>API timeout.</td><td>Ghi nhận timeout; kiểm tra kết quả trước retry thao tác không idempotent.</td><td>High</td></tr>
+          <tr><td>UAT-015</td><td>API trả về 401.</td><td>Xử lý token theo cơ chế xác thực.</td><td>High</td></tr>
+          <tr><td>UAT-016</td><td>API trả về 403.</td><td>Ghi nhận lỗi quyền; không retry vô hạn.</td><td>High</td></tr>
+          <tr><td>UAT-017</td><td>API trả về 429.</td><td>Backoff theo chính sách rate limit.</td><td>High</td></tr>
+          <tr><td>UAT-018</td><td>API trả về 500.</td><td>Retry có giới hạn và ghi log.</td><td>High</td></tr>
+          <tr><td>UAT-019</td><td>Gửi request trùng.</td><td>Không tạo duplicate product.</td><td>High</td></tr>
+          <tr><td>UAT-020</td><td>Một kênh lỗi, các kênh khác thành công.</td><td>Giữ nguyên kết quả thành công; chỉ xử lý kênh lỗi.</td><td>High</td></tr>
+        </tbody>
+      </table>
+      <h4>D. Price & Inventory</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-021</td><td>Cập nhật giá bán.</td><td>Giá đúng theo chính sách từng kênh.</td><td>High</td></tr>
+          <tr><td>UAT-022</td><td>Cập nhật giá khuyến mãi.</td><td>Giá và thời gian hiệu lực đúng.</td><td>High</td></tr>
+          <tr><td>UAT-023</td><td>Cập nhật tồn kho.</td><td>Số lượng được phân bổ đúng.</td><td>High</td></tr>
+          <tr><td>UAT-024</td><td>Tồn kho bằng 0.</td><td>Áp dụng chính sách hết hàng đã cấu hình.</td><td>High</td></tr>
+          <tr><td>UAT-025</td><td>Reserved Stock thay đổi.</td><td>Sellable Stock được tính lại.</td><td>High</td></tr>
+          <tr><td>UAT-026</td><td>Inventory event được gửi lặp.</td><td>Không gây sai lệch tồn kho.</td><td>High</td></tr>
+        </tbody>
+      </table>
+      <h4>E. Product Lifecycle</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-027</td><td>Publish Product.</td><td>Listing được tạo hoặc kích hoạt theo quy tắc kênh.</td><td>High</td></tr>
+          <tr><td>UAT-028</td><td>Unpublish Product.</td><td>Listing được ẩn/ngừng bán theo chức năng kênh hỗ trợ.</td><td>High</td></tr>
+          <tr><td>UAT-029</td><td>Product chuyển Inactive.</td><td>Không tiếp tục publish dữ liệu trái chính sách.</td><td>High</td></tr>
+          <tr><td>UAT-030</td><td>Re-activate Product.</td><td>Khôi phục theo điều kiện được duyệt.</td><td>Medium</td></tr>
+          <tr><td>UAT-031</td><td>Product chuyển Archived.</td><td>Không cho phép publish mới.</td><td>Medium</td></tr>
+        </tbody>
+      </table>
+      <h4>F. Monitoring & Reconciliation</h4>
+      <table>
+        <thead><tr><th>Test ID</th><th>Kịch bản</th><th>Kết quả mong đợi</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+          <tr><td>UAT-032</td><td>Xem Sync Dashboard.</td><td>Trạng thái hiển thị đúng.</td><td>High</td></tr>
+          <tr><td>UAT-033</td><td>Xem chi tiết lỗi.</td><td>Hiển thị mã lỗi và thông tin truy vết phù hợp.</td><td>High</td></tr>
+          <tr><td>UAT-034</td><td>Manual Retry.</td><td>Retry được bản ghi đủ điều kiện.</td><td>High</td></tr>
+          <tr><td>UAT-035</td><td>Xem Sync History.</td><td>Hiển thị lịch sử đồng bộ.</td><td>High</td></tr>
+          <tr><td>UAT-036</td><td>Chạy Reconciliation.</td><td>Phát hiện và báo cáo sai lệch.</td><td>High</td></tr>
+        </tbody>
+      </table>
+      <h3>3. Mẫu Test Case chi tiết</h3>
+      <div class="tile">
+        <strong>UAT-001 – Create Product</strong>
+        <p><b>Module:</b> Product Management<br><b>Loại kiểm thử:</b> Functional<br><b>Người thực hiện:</b> Business / QA<br><b>Điều kiện tiên quyết:</b> API được kết nối, category đã mapping.<br><b>Dữ liệu kiểm thử:</b> SKU = AEON-MILK-001.</p>
+        <b>Các bước kiểm thử</b>
+        <ol>
+          <li>Đăng nhập vào hệ thống Product Master/PIM.</li>
+          <li>Mở chức năng tạo sản phẩm.</li>
+          <li>Nhập SKU, Product Name và Category.</li>
+          <li>Upload ảnh đại diện và nhập Description.</li>
+          <li>Lưu sản phẩm.</li>
+          <li>Gửi phê duyệt và thực hiện phê duyệt.</li>
+          <li>Publish sản phẩm đến các kênh được chọn.</li>
+          <li>Kiểm tra kết quả đồng bộ trên từng kênh.</li>
+        </ol>
+        <b>Kết quả mong đợi</b>
+        <ul>
+          <li>Sản phẩm được lưu và có trạng thái được phê duyệt.</li>
+          <li>Middleware nhận được event.</li>
+          <li>Dữ liệu được mapping đúng.</li>
+          <li>External Product ID được lưu khi nền tảng trả về.</li>
+          <li>Trạng thái đồng bộ được ghi nhận riêng theo từng kênh.</li>
+        </ul>
+      </div>
+      <h3>4. Tiêu chí kết thúc UAT</h3>
+      <table>
+        <thead><tr><th>Tiêu chí</th><th>Điều kiện nghiệm thu</th></tr></thead>
+        <tbody>
+          <tr><td>Functional</td><td>Tất cả yêu cầu Must-have đã được kiểm thử.</td></tr>
+          <tr><td>Critical Defects</td><td>Không còn lỗi Critical chưa xử lý.</td></tr>
+          <tr><td>High Defects</td><td>Không còn lỗi High chưa xử lý hoặc chưa được chấp thuận ngoại lệ.</td></tr>
+          <tr><td>API Integration</td><td>Các API trong phạm vi hoạt động đúng theo contract đã duyệt.</td></tr>
+          <tr><td>Data Mapping</td><td>Không còn sai lệch mapping nghiêm trọng.</td></tr>
+          <tr><td>Security</td><td>Không còn lỗi bảo mật nghiêm trọng.</td></tr>
+          <tr><td>Business Approval</td><td>Business Owner ký xác nhận.</td></tr>
+          <tr><td>Documentation</td><td>Tài liệu được cập nhật theo phiên bản triển khai.</td></tr>
+        </tbody>
+      </table>
+      <h3>5. UAT Sign-off</h3>
+      <table>
+        <thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Business Owner</td><td>Nghiệm thu nghiệp vụ.</td><td>Pending</td></tr>
+          <tr><td>Product Manager</td><td>Xác nhận nội dung sản phẩm.</td><td>Pending</td></tr>
+          <tr><td>BA</td><td>Xác nhận yêu cầu và traceability.</td><td>Pending</td></tr>
+          <tr><td>Technical Lead</td><td>Xác nhận giải pháp kỹ thuật.</td><td>Pending</td></tr>
+          <tr><td>QA Lead</td><td>Xác nhận kết quả kiểm thử.</td><td>Pending</td></tr>
+          <tr><td>Project Manager</td><td>Xác nhận điều kiện triển khai.</td><td>Pending</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="governance">
+      <div class="doc-number">PROJECT GOVERNANCE</div>
+      <h2>Kế hoạch triển khai và quản trị dự án</h2>
+      <h3>1. Implementation Roadmap</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart LR
+  A["Phase 1<br/>Discovery"] --> B["Phase 2<br/>Architecture"]
+  B --> C["Phase 3<br/>Development"]
+  C --> D["Phase 4<br/>SIT"]
+  D --> E["Phase 5<br/>UAT"]
+  E --> F["Phase 6<br/>Go-live"]
+  F --> G["Phase 7<br/>Hypercare"]
+      </pre></div>
+      <table>
+        <thead><tr><th>Giai đoạn</th><th>Hoạt động</th><th>Đầu ra</th></tr></thead>
+        <tbody>
+          <tr><td>1. Discovery</td><td>Workshop, thu thập yêu cầu, xác minh hệ thống nguồn và API đối tác.</td><td>BRD, Open Points, Scope Baseline</td></tr>
+          <tr><td>2. Architecture</td><td>Thiết kế giải pháp, data model và luồng tích hợp.</td><td>Architecture Document, Data Flow</td></tr>
+          <tr><td>3. Development</td><td>Phát triển API, adapter, mapping và monitoring.</td><td>Technical Implementation</td></tr>
+          <tr><td>4. SIT</td><td>Kiểm thử tích hợp và xử lý lỗi.</td><td>SIT Report</td></tr>
+          <tr><td>5. UAT</td><td>Business kiểm thử và xác nhận.</td><td>UAT Report, Sign-off</td></tr>
+          <tr><td>6. Go-live</td><td>Triển khai Production và xác nhận vận hành.</td><td>Go-live Checklist</td></tr>
+          <tr><td>7. Hypercare</td><td>Theo dõi, xử lý sự cố và ổn định hệ thống.</td><td>Hypercare Report</td></tr>
+        </tbody>
+      </table>
+      <h3>2. RACI Matrix</h3>
+      <p class="small">R = Responsible (thực hiện); A = Accountable (chịu trách nhiệm cuối cùng); C = Consulted (được tham vấn); I = Informed (được thông báo).</p>
+      <table>
+        <thead><tr><th>Hoạt động</th><th>Business</th><th>BA</th><th>Developer</th><th>QA</th><th>IT Lead</th></tr></thead>
+        <tbody>
+          <tr><td>Thu thập yêu cầu</td><td>A</td><td>R</td><td>C</td><td>C</td><td>I</td></tr>
+          <tr><td>BRD</td><td>C</td><td>A/R</td><td>C</td><td>C</td><td>I</td></tr>
+          <tr><td>Architecture</td><td>I</td><td>C</td><td>R</td><td>C</td><td>A</td></tr>
+          <tr><td>API Mapping</td><td>C</td><td>A/R</td><td>R</td><td>C</td><td>C</td></tr>
+          <tr><td>Development</td><td>I</td><td>C</td><td>R</td><td>I</td><td>A</td></tr>
+          <tr><td>SIT</td><td>I</td><td>C</td><td>R</td><td>A/R</td><td>C</td></tr>
+          <tr><td>UAT</td><td>A/R</td><td>R</td><td>C</td><td>R</td><td>I</td></tr>
+          <tr><td>Go-live</td><td>A</td><td>C</td><td>R</td><td>R</td><td>R</td></tr>
+        </tbody>
+      </table>
+      <h3>3. Quản lý phiên bản tài liệu</h3>
+      <table>
+        <thead><tr><th>Tài liệu</th><th>Phiên bản khởi tạo</th><th>Chủ sở hữu</th><th>Người phê duyệt</th></tr></thead>
+        <tbody>
+          <tr><td>BRD</td><td>1.0</td><td>BA</td><td>Business Owner</td></tr>
+          <tr><td>System Architecture</td><td>1.0</td><td>Solution Architect</td><td>IT Lead</td></tr>
+          <tr><td>API Mapping</td><td>1.0</td><td>BA / Developer</td><td>Technical Lead</td></tr>
+          <tr><td>Product Data Flow</td><td>1.0</td><td>BA / Data Architect</td><td>Business / IT</td></tr>
+          <tr><td>Sequence Diagram</td><td>1.0</td><td>Developer</td><td>Solution Architect</td></tr>
+          <tr><td>UAT Test Cases</td><td>1.0</td><td>QA / BA</td><td>Business Owner</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="openpoints">
+      <div class="doc-number">DISCOVERY CHECKLIST</div>
+      <h2>Open Points cần xác nhận trước khi phát triển</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nội dung cần xác nhận</th><th>Đầu mối</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>OP-01</td><td>ERP hiện tại là hệ thống quản lý Product Master hay có PIM riêng?</td><td>Business / IT</td><td>Open</td></tr>
+          <tr><td>OP-02</td><td>Hệ thống nào là Source of Truth cho từng nhóm Product Content?</td><td>Business / IT</td><td>Open</td></tr>
+          <tr><td>OP-03</td><td>AEONESHOP có API riêng hay sử dụng nền tảng E-commerce của bên thứ ba?</td><td>IT</td><td>Open</td></tr>
+          <tr><td>OP-04</td><td>Grab tích hợp qua GrabMart Partner API hay qua đối tác trung gian?</td><td>IT / Grab</td><td>Open</td></tr>
+          <tr><td>OP-05</td><td>Shopee và TikTok Shop sử dụng một shop hay nhiều shop/tài khoản?</td><td>E-commerce</td><td>Open</td></tr>
+          <tr><td>OP-06</td><td>Giá bán có khác nhau giữa website và marketplace không?</td><td>Pricing</td><td>Open</td></tr>
+          <tr><td>OP-07</td><td>Tồn kho được quản lý theo warehouse, store hay cả hai?</td><td>Supply Chain</td><td>Open</td></tr>
+          <tr><td>OP-08</td><td>Có cần đồng bộ hai chiều từ channel về hệ thống nội bộ không?</td><td>Business / IT</td><td>Open</td></tr>
+          <tr><td>OP-09</td><td>Đã có tài liệu API, sandbox, credential và quyền truy cập của từng đối tác chưa?</td><td>IT / Partner</td><td>Open</td></tr>
+          <tr><td>OP-10</td><td>Sản phẩm có variant, combo, bundle hoặc đơn vị tính đặc thù không?</td><td>Product / Category</td><td>Open</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="appendix">
+      <div class="doc-number">APPENDIX</div>
+      <h2>Phụ lục – Thuật ngữ và tài liệu tham khảo</h2>
+      <table>
+        <thead><tr><th>Thuật ngữ</th><th>Giải thích</th></tr></thead>
+        <tbody>
+          <tr><td>API</td><td>Application Programming Interface – giao diện cho phép các hệ thống trao đổi dữ liệu.</td></tr>
+          <tr><td>BRD</td><td>Business Requirements Document – tài liệu yêu cầu nghiệp vụ.</td></tr>
+          <tr><td>PIM</td><td>Product Information Management – hệ thống quản lý thông tin sản phẩm.</td></tr>
+          <tr><td>DAM</td><td>Digital Asset Management – hệ thống quản lý tài sản số như hình ảnh và video.</td></tr>
+          <tr><td>ERP</td><td>Enterprise Resource Planning – hệ thống hoạch định nguồn lực doanh nghiệp.</td></tr>
+          <tr><td>WMS</td><td>Warehouse Management System – hệ thống quản lý kho.</td></tr>
+          <tr><td>OMS</td><td>Order Management System – hệ thống quản lý đơn hàng.</td></tr>
+          <tr><td>Canonical Model</td><td>Mô hình dữ liệu chuẩn trung gian dùng để giảm phụ thuộc giữa các hệ thống.</td></tr>
+          <tr><td>Channel Listing</td><td>Bản ghi sản phẩm được đăng trên một kênh bán hàng.</td></tr>
+          <tr><td>Idempotency</td><td>Đảm bảo việc gửi lại cùng một yêu cầu không tạo ra tác động trùng lặp ngoài mong muốn.</td></tr>
+          <tr><td>Reconciliation</td><td>Đối soát dữ liệu giữa hệ thống nội bộ và nền tảng bên ngoài.</td></tr>
+          <tr><td>Dead-letter Queue</td><td>Hàng đợi lưu các message không thể xử lý sau số lần thử quy định.</td></tr>
+          <tr><td>UAT</td><td>User Acceptance Testing – kiểm thử chấp nhận người dùng.</td></tr>
+          <tr><td>SIT</td><td>System Integration Testing – kiểm thử tích hợp hệ thống.</td></tr>
+        </tbody>
+      </table>
+      <h3>Tài liệu API chính thức cần tham khảo</h3>
+      <ul>
+        <li><a href="https://open.shopee.com/" target="_blank" rel="noopener noreferrer">Shopee Open Platform</a></li>
+        <li><a href="https://partner.tiktokshop.com/" target="_blank" rel="noopener noreferrer">TikTok Shop Partner Center</a></li>
+        <li><a href="https://developer.grab.com/" target="_blank" rel="noopener noreferrer">Grab Developer Portal</a></li>
+        <li>AEONESHOP: yêu cầu đội ngũ AEON cung cấp tài liệu API và thông tin nền tảng đang vận hành.</li>
+      </ul>
+      <div class="callout warning"><strong>Giới hạn tài liệu:</strong> Đây là bộ tài liệu baseline mang tính đề xuất. Endpoint, request/response, field mapping, giới hạn API, cơ chế xác thực, quyền publish và các trạng thái thực tế phải được xác minh từ tài liệu API hiện hành, sandbox và hợp đồng tích hợp của từng đối tác trước khi phát triển.</div>
+      <h3>Thông tin kiểm soát tài liệu</h3>
+      <table>
+        <tbody>
+          <tr><th>Tên tài liệu</th><td>AEON Omnichannel E-commerce Integration – Project Documentation Package</td></tr>
+          <tr><th>Phiên bản</th><td>1.0 – Baseline Draft</td></tr>
+          <tr><th>Ngôn ngữ</th><td>Tiếng Việt, thuật ngữ kỹ thuật tiếng Anh được giữ khi cần thiết.</td></tr>
+          <tr><th>Đối tượng sử dụng</th><td>Business, BA, Solution Architect, Developer, QA, IT Operations.</td></tr>
+          <tr><th>Trạng thái</th><td>Draft – Chờ xác nhận yêu cầu và technical discovery.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <p>AEON Omnichannel E-commerce Integration · Project Documentation Package · Version 1.0</p>
+  <p><a href="#top">Quay lại đầu trang ↑</a> · Có thể sử dụng chức năng Print của trình duyệt để lưu tài liệu thành PDF.</p>
+</footer>
+</body>
+</html>
